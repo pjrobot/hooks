@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":dependencyDashboard"],
+  "timezone": "Europe/London",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 0,
+  "description": [
+    "The tool versions this repo's CI tests the hooks with, and the actions it uses.",
+    "These pins don't ship: a consumer brings its own Betterleaks and prek."
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "A workflow env value annotated with a `# renovate:` comment on the line above.",
+      "managerFilePatterns": ["/(^|/)\\.forgejo/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*[A-Z_]+: \"(?<currentValue>[^\"]+)\""
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The hook accepts Betterleaks 1.x only; 2.x changes its interface and config. Releases are tagged v1.2.3.",
+      "matchDepNames": ["betterleaks/betterleaks"],
+      "extractVersion": "^v(?<version>.*)$",
+      "allowedVersions": "<2"
+    }
+  ]
+}

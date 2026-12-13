@@ -1,0 +1,94 @@
+name: CI
+
+# verify ──▶ release (push to main only)
+#
+# verify tests the hook directly and through prek, runs the secret-scan action on this
+# repository, and checks the release rule. release then tags v<VERSION> if it is new; see
+# README.md, "Releasing".
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# What a consumer receives: the hook definitions and everything under hooks/. A change to them
+# needs a VERSION bump. Tests, CI and docs never do.
+env:
+  SHIPPED: |
+    .pre-commit-hooks.yaml
+    hooks
+
+# A merge fires `pull_request` and `push` on the same tree; serialise rather than cancel, so a
+# release is never killed half-way.
+concurrency:
+  group: hooks-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: docker
+    timeout-minutes: 15
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+        with:
+          # The secret scan reads the whole history, and the release check compares against tags.
+          fetch-depth: 0
+      - name: Syntax-check the scripts
+        run: |
+          for f in hooks/*.sh; do sh -n "$f"; done
+          for f in tests/*.sh; do bash -n "$f"; done
+      - uses: https://github.com/pjrobot/actions/setup-uv@v0.9.0
+      # The archive is checked against the release's own checksums.txt, so a Renovate bump
+      # needs no hand-computed digest. Three attempts, since a download can fail on a lookup
+      # that curl's own --retry doesn't repeat.
+      - name: Install Betterleaks
+        env:
+          # renovate: datasource=github-releases depName=betterleaks/betterleaks
+          BETTERLEAKS_VERSION: "1.10.1"
+        run: |
+          set -euo pipefail
+          base="https://github.com/betterleaks/betterleaks/releases/download/v${BETTERLEAKS_VERSION}"
+          archive="betterleaks_${BETTERLEAKS_VERSION}_linux_x64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/betterleaks" && cd "$RUNNER_TEMP/betterleaks"
+          fetch() {
+            for attempt in 1 2 3; do
+              curl -fsSL --retry 2 -o "$1" "$base/$1" && return 0
+              echo "download of $1 failed (attempt $attempt)"
+              sleep $((attempt * 5))
+            done
+            return 1
+          }
+          fetch "$archive"
+          fetch checksums.txt
+          grep " ${archive}\$" checksums.txt | sha256sum -c -
+          tar -xzf "$archive" -C /usr/local/bin betterleaks
+          betterleaks --version
+      - name: Test the hook
+        run: bash tests/secret-scan.sh
+      - name: Test the hook through prek
+        env:
+          # renovate: datasource=pypi depName=prek
+          PREK_VERSION: "0.6.1"
+        run: PREK="uvx prek@${PREK_VERSION}" bash tests/prek.sh
+      - name: Secret scan
+        uses: https://github.com/pjrobot/actions/secret-scan@v0.9.0
+      - name: What a merge would release
+        uses: https://github.com/pjrobot/actions/release@v0.9.0
+        with:
+          mode: check
+          shipped: ${{ env.SHIPPED }}
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: docker
+    timeout-minutes: 5
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag the version if it is new
+        uses: https://github.com/pjrobot/actions/release@v0.9.0
+        with:
+          mode: tag
+          shipped: ${{ env.SHIPPED }}

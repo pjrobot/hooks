@@ -1,0 +1,11 @@
+- id: secret-scan
+  name: Secret scan (Betterleaks)
+  description: >-
+    Scan the staged changes for secrets with Betterleaks 1.x and its default rules, less
+    obvious placeholders. Needs Betterleaks 1.x on PATH.
+  entry: hooks/secret-scan.sh
+  language: script
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]
+  minimum_pre_commit_version: "3.2.0"
