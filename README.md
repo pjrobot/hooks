@@ -20,7 +20,9 @@ repos:
       - id: secret-scan
 ```
 
-Then install it once per clone, which writes `.git/hooks/pre-commit`:
+Then install it once per clone. With git 2.54 or later, prek registers the hook in the clone's
+`.git/config` (`git hook list pre-commit` shows it) and writes no file; with an older git, it
+writes `.git/hooks/pre-commit`:
 
 ```sh
 prek install

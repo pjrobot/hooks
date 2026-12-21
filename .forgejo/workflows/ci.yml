@@ -37,7 +37,7 @@ jobs:
         run: |
           for f in hooks/*.sh; do sh -n "$f"; done
           for f in tests/*.sh; do bash -n "$f"; done
-      - uses: https://github.com/pjrobot/actions/setup-uv@v0.9.0
+      - uses: https://github.com/pjrobot/actions/setup-uv@v0.11.0
       # The archive is checked against the release's own checksums.txt, so a Renovate bump
       # needs no hand-computed digest. Three attempts, since a download can fail on a lookup
       # that curl's own --retry doesn't repeat.
@@ -68,12 +68,12 @@ jobs:
       - name: Test the hook through prek
         env:
           # renovate: datasource=pypi depName=prek
-          PREK_VERSION: "0.6.1"
+          PREK_VERSION: "0.6.2"
         run: PREK="uvx prek@${PREK_VERSION}" bash tests/prek.sh
       - name: Secret scan
-        uses: https://github.com/pjrobot/actions/secret-scan@v0.9.0
+        uses: https://github.com/pjrobot/actions/secret-scan@v0.11.0
       - name: What a merge would release
-        uses: https://github.com/pjrobot/actions/release@v0.9.0
+        uses: https://github.com/pjrobot/actions/release@v0.11.0
         with:
           mode: check
           shipped: ${{ env.SHIPPED }}
@@ -88,7 +88,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Tag the version if it is new
-        uses: https://github.com/pjrobot/actions/release@v0.9.0
+        uses: https://github.com/pjrobot/actions/release@v0.11.0
         with:
           mode: tag
           shipped: ${{ env.SHIPPED }}
