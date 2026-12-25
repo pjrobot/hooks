@@ -1,4 +1,15 @@
-# hooks
+<p align="center">
+  <img src="assets/icon.png" width="160" alt="">
+</p>
+
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)"
+            srcset="assets/title-light.svg">
+    <img src="assets/title-dark.svg"
+         height="48" alt="hooks">
+  </picture>
+</h1>
 
 Generic git hooks for [prek](https://github.com/j178/prek) or [pre-commit](https://pre-commit.com),
 released together under one version. Each hook does one job and assumes nothing about the
