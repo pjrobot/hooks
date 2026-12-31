@@ -20,6 +20,12 @@
   ],
   "packageRules": [
     {
+      "description": "The actions and the tool versions CI uses, patch and minor. None of them ship, and they merge themselves once the required checks pass. Majors wait for a person.",
+      "matchManagers": ["github-actions", "custom.regex"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
       "description": "The hook accepts Betterleaks 1.x only; 2.x changes its interface and config. Releases are tagged v1.2.3.",
       "matchDepNames": ["betterleaks/betterleaks"],
       "extractVersion": "^v(?<version>.*)$",
