@@ -1,9 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":dependencyDashboard"],
-  "timezone": "Europe/London",
-  "prConcurrentLimit": 5,
-  "prHourlyLimit": 0,
   "description": [
     "The tool versions this repo's CI tests the hooks with, and the actions it uses.",
     "These pins don't ship: a consumer brings its own Betterleaks and prek."
